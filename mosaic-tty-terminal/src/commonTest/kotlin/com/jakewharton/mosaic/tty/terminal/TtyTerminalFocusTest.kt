@@ -3,6 +3,7 @@ package com.jakewharton.mosaic.tty.terminal
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
+import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import com.jakewharton.mosaic.terminal.FocusEvent
 import kotlin.test.Test
@@ -13,6 +14,9 @@ class TtyTerminalFocusTest {
 		expect("${CSI}5n", reply = "${CSI}0n")
 
 		val teardown = withTerminal { setup ->
+			// The reply that finished bootstrap is drained with the other setup events.
+			assertThat(events.tryReceive().getOrNull()).isNull()
+
 			assertThat(capabilities.focusEvents).isFalse()
 			assertThat(state.focused.value).isTrue()
 
