@@ -149,6 +149,7 @@ public suspend fun Tty.asTerminalIn(
 			if (stage != StageNormalOperation && debugBootstrap) {
 				write("$event\r\n")
 			}
+			var completesBootstrap = false
 			when (event) {
 				is PrimaryDeviceAttributesEvent -> {
 					if (stage == StageNormalOperation) continue
@@ -233,10 +234,10 @@ public suspend fun Tty.asTerminalIn(
 							write("${CSI}5n")
 						} else {
 							stage = StageNormalOperation
-							bootstrapDone.complete(Unit)
+							completesBootstrap = true
 						}
 					} else if (stage == StageDefaultQueries) {
-						bootstrapDone.complete(Unit)
+						completesBootstrap = true
 					}
 				}
 
@@ -320,6 +321,9 @@ public suspend fun Tty.asTerminalIn(
 			}
 
 			events.trySend(event)
+			if (completesBootstrap) {
+				bootstrapDone.complete(Unit)
+			}
 		}
 	}
 
