@@ -3,6 +3,7 @@ package com.jakewharton.mosaic.tty.terminal
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
+import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import com.jakewharton.mosaic.terminal.ResizeEvent
 import com.jakewharton.mosaic.terminal.Terminal
@@ -82,6 +83,9 @@ class TtyTerminalResizeTest {
 		expect("${CSI}5n", reply = "${CSI}0n")
 
 		val teardown = withTerminal { setup ->
+			// Both status replies are drained with setup, including the one that finishes bootstrap.
+			assertThat(events.tryReceive().getOrNull()).isNull()
+
 			assertThat(capabilities.inBandResizeEvents).isTrue()
 			assertThat(state.size.value).isEqualTo(Terminal.Size(80, 24, 0, 0))
 
